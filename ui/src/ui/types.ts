@@ -524,3 +524,9 @@ export type LogEntry = {
   message?: string | null;
   meta?: Record<string, unknown> | null;
 };
+
+export type ModelCatalogEntry = {
+  provider: string;
+  id: string;
+  name?: string;
+};

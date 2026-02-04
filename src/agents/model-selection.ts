@@ -261,6 +261,8 @@ export function buildAllowedModelSet(params: {
 
   const allowedKeys = new Set<string>();
   const configuredProviders = (params.cfg.models?.providers ?? {}) as Record<string, unknown>;
+
+  // Process explicit allowlist entries
   for (const raw of rawAllowlist) {
     const parsed = parseModelRef(String(raw), params.defaultProvider);
     if (!parsed) {
@@ -276,6 +278,15 @@ export function buildAllowedModelSet(params: {
       // Explicitly configured providers should be allowlist-able even when
       // they don't exist in the curated model catalog.
       allowedKeys.add(key);
+    }
+  }
+
+  // Also allow ALL models from explicitly configured providers (e.g., ollama, bedrock)
+  // This enables local model discovery without requiring manual allowlist entries.
+  for (const entry of params.catalog) {
+    const providerKey = normalizeProviderId(entry.provider);
+    if (configuredProviders[providerKey] != null) {
+      allowedKeys.add(modelKey(entry.provider, entry.id));
     }
   }
 

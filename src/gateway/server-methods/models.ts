@@ -20,8 +20,9 @@ export const modelsHandlers: GatewayRequestHandlers = {
       return;
     }
     try {
-      const models = await context.loadGatewayModelCatalog();
-      respond(true, { models }, undefined);
+      // Return the full model catalog - filtering happens at model selection time
+      const catalog = await context.loadGatewayModelCatalog();
+      respond(true, { models: catalog }, undefined);
     } catch (err) {
       respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, String(err)));
     }

@@ -453,12 +453,12 @@ export async function resolveImplicitProviders(params: {
     providers.xiaomi = { ...buildXiaomiProvider(), apiKey: xiaomiKey };
   }
 
-  // Ollama provider - only add if explicitly configured
-  const ollamaKey =
-    resolveEnvApiKeyVarName("ollama") ??
-    resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+  // Ollama provider - auto-discover if running locally (no API key needed)
+  const ollamaProvider = await buildOllamaProvider();
+  if (ollamaProvider.models.length > 0) {
+    // Ollama doesn't require an API key, but pi-coding-agent needs one for the registry.
+    // Use a placeholder value that indicates local auth.
+    providers.ollama = { ...ollamaProvider, apiKey: "ollama-local" };
   }
 
   return providers;
