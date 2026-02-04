@@ -114,6 +114,9 @@ export function renderApp(state: AppViewState) {
   const showThinking = state.onboarding ? false : state.settings.chatShowThinking;
   const assistantAvatarUrl = resolveAssistantAvatarUrl(state);
   const chatAvatarUrl = state.chatAvatarUrl ?? assistantAvatarUrl ?? null;
+  const activeSession = state.sessionsResult?.sessions?.find((s) => s.key === state.sessionKey);
+  const currentModel = activeSession?.model ?? state.sessionsResult?.defaults?.model ?? null;
+  const currentProvider = activeSession?.modelProvider ?? "anthropic";
 
   return html`
     <div class="shell ${isChat ? "shell--chat" : ""} ${chatFocus ? "shell--chat-focus" : ""} ${state.settings.navCollapsed ? "shell--nav-collapsed" : ""} ${state.onboarding ? "shell--onboarding" : ""}">
@@ -512,6 +515,14 @@ export function renderApp(state: AppViewState) {
                 onSplitRatioChange: (ratio: number) => state.handleSplitRatioChange(ratio),
                 assistantName: state.assistantName,
                 assistantAvatar: state.assistantAvatar,
+                // Model selector props
+                modelCatalog: state.modelCatalog,
+                modelCatalogLoading: state.modelCatalogLoading,
+                currentModel,
+                currentProvider,
+                onModelChange: (modelRef: string) => {
+                  state.handleSendChat(`/model ${modelRef}`, { restoreDraft: true });
+                },
               })
             : nothing
         }

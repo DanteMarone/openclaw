@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { ref } from "lit/directives/ref.js";
 import { repeat } from "lit/directives/repeat.js";
-import type { SessionsListResult } from "../types";
+import type { ModelCatalogEntry, SessionsListResult } from "../types";
 import type { ChatAttachment, ChatQueueItem } from "../ui-types";
 import type { ChatItem, MessageGroup } from "../types/chat-types";
 import { icons } from "../icons";
@@ -53,6 +53,12 @@ export type ChatProps = {
   // Image attachments
   attachments?: ChatAttachment[];
   onAttachmentsChange?: (attachments: ChatAttachment[]) => void;
+  // Model selector
+  modelCatalog: ModelCatalogEntry[];
+  modelCatalogLoading: boolean;
+  currentModel: string | null;
+  currentProvider: string | null;
+  onModelChange: (modelRef: string) => void;
   // Event handlers
   onRefresh: () => void;
   onToggleFocusMode: () => void;
@@ -331,6 +337,24 @@ export function renderChat(props: ChatProps) {
       <div class="chat-compose">
         ${renderAttachmentPreview(props)}
         <div class="chat-compose__row">
+          <label class="field chat-compose__model">
+            <span>Model</span>
+            <select
+              .value=${`${props.currentProvider ?? "anthropic"}/${props.currentModel ?? ""}`}
+              ?disabled=${!props.connected || props.modelCatalogLoading}
+              @change=${(e: Event) => {
+                const value = (e.target as HTMLSelectElement).value;
+                props.onModelChange(value);
+              }}
+            >
+              ${props.modelCatalog.map(
+                (entry) =>
+                  html`<option value=${`${entry.provider}/${entry.id}`}>
+                    ${entry.provider}/${entry.name ?? entry.id}
+                  </option>`,
+              )}
+            </select>
+          </label>
           <label class="field chat-compose__field">
             <span>Message</span>
             <textarea
